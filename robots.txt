@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://SEUUSUARIO.github.io/ninja-tables/sitemap.xml
+Sitemap: https://artistikoos2809.github.io/ninja-tables/sitemap.xml
