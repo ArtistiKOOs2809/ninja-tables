@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Ninja Tables – Treine a tabuada como um ninja | ArtistiKOOs</title>
+    <meta name="description" content="Ninja Tables: jogo de tabuada online e gratuito. Escolha o nível, ative os Plus, ganhe conquistas e suba de faixa ninja!">
+    <meta name="theme-color" content="#1a0a0a">
+
+    <!-- SEO e compartilhamento (WhatsApp, Facebook, X...).
+         O endereço https://artistikoos2809.github.io/ninja-tables/ é PROVISÓRIO: troque pelo endereço real do site
+         (aqui, no robots.txt e no sitemap.xml) quando ele estiver no ar. -->
+    <link rel="canonical" href="https://artistikoos2809.github.io/ninja-tables/">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ninja Tables">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:url" content="https://artistikoos2809.github.io/ninja-tables/">
+    <meta property="og:title" content="Ninja Tables – Treine a tabuada como um ninja">
+    <meta property="og:description" content="Jogo de tabuada online e gratuito. Escolha o nível, ative os Plus, ganhe conquistas e suba de faixa ninja!">
+    <meta property="og:image" content="https://artistikoos2809.github.io/ninja-tables/assets/img/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo do Ninja Tables sobre um cenário japonês vermelho e laranja">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ninja Tables – Treine a tabuada como um ninja">
+    <meta name="twitter:description" content="Jogo de tabuada online e gratuito. Ganhe conquistas e suba de faixa ninja!">
+    <meta name="twitter:image" content="https://artistikoos2809.github.io/ninja-tables/assets/img/og.jpg">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ninja Tables",
+        "url": "https://artistikoos2809.github.io/ninja-tables/",
+        "description": "Jogo de tabuada online e gratuito com níveis, Plus, conquistas e faixas ninja.",
+        "applicationCategory": "GameApplication",
+        "genre": "Jogo educativo",
+        "operatingSystem": "Qualquer sistema com navegador",
+        "inLanguage": "pt-BR",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+        "creator": { "@type": "Organization", "name": "ArtistiKOOs" }
+    }
+    </script>
+
+    <!-- Ícone da aba do navegador -->
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/favicon-192.png">
+
+    <!-- Fonte -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Fundo ilustrado (a imagem muda no celular, veja o CSS) -->
+    <div class="bg" aria-hidden="true"></div>
+
+    <!--
+        CASCA DO SITE
+        Tudo que é fixo fica aqui. O que muda de tela para tela é preenchido pelo JavaScript:
+          #topbar            -> barra do topo (título, tempo, pontos, vidas)
+          #view              -> miolo (lista de jogos, partida, perfil...)
+          #panel-performance -> coluna da direita (desempenho)
+          #panel-achievements-> conquistas (resumo)
+        O atributo data-layout diz ao CSS quais painéis aparecem em cada tela.
+    -->
+    <div class="app" id="app" data-layout="panels" data-view="">
+
+        <aside class="sidebar panel">
+            <div class="brand" translate="no">
+                <img class="brand__logo" src="assets/img/logo.png" alt="Ninja Tables" data-i18n-attr="alt:app.logoAlt">
+                <span class="badge-beta" data-i18n="app.beta">Beta</span>
+            </div>
+
+            <nav class="nav" aria-label="Menu principal" data-i18n-attr="aria-label:app.menuLabel">
+                <button type="button" class="nav__item" data-nav="jogos">
+                    <span class="nav__icon" aria-hidden="true">🎮</span>
+                    <span class="nav__label" data-i18n="nav.jogos">Jogar</span>
+                </button>
+                <button type="button" class="nav__item" data-nav="conquistas">
+                    <span class="nav__icon" aria-hidden="true">🏆</span>
+                    <span class="nav__label" data-i18n="nav.conquistas">Conquistas</span>
+                </button>
+                <button type="button" class="nav__item" data-nav="perfil">
+                    <span class="nav__icon" aria-hidden="true">🥷</span>
+                    <span class="nav__label" data-i18n="nav.perfil">Perfil</span>
+                </button>
+                <button type="button" class="nav__item" data-nav="configuracoes">
+                    <span class="nav__icon" aria-hidden="true">⚙️</span>
+                    <span class="nav__label" data-i18n="nav.configuracoes">Configurações</span>
+                </button>
+            </nav>
+
+            <div class="sidebar__footer">
+                <div class="sidebar__torii" aria-hidden="true">⛩️</div>
+                <p class="sidebar__motto" data-i18n-html="app.motto">Estude, evolua<br>e seja um <em>ninja!</em></p>
+                <p class="sidebar__copy" translate="no" data-i18n="app.copyright">© 2026 ArtistiKOOs</p>
+                <p class="sidebar__legal"><a href="privacidade.html" data-i18n="app.privacy">Privacidade</a></p>
+            </div>
+        </aside>
+
+        <header class="topbar panel" id="topbar"></header>
+
+        <main class="stage panel" id="view" tabindex="-1"></main>
+
+        <section class="panel panel-performance" id="panel-performance" aria-label="Seu desempenho" data-i18n-attr="aria-label:app.performanceLabel"></section>
+
+        <!-- Espaço reservado para anúncio (altura fixa para o layout não "pular") -->
+        <aside class="panel ad-slot" id="ad-slot" aria-label="Publicidade" data-i18n-attr="aria-label:app.adLabel">
+            <span data-i18n="app.ad">Anúncio</span>
+        </aside>
+
+        <section class="panel panel-achievements" id="panel-achievements" aria-label="Suas conquistas" data-i18n-attr="aria-label:app.achievementsLabel"></section>
+    </div>
+
+    <noscript><p class="noscript">O Ninja Tables precisa de JavaScript para funcionar. Ative-o no seu navegador e recarregue a página.</p></noscript>
+
+    <!-- type="module" permite dividir o código em vários arquivos .js -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

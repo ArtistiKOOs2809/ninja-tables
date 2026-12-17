@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://SEUUSUARIO.github.io/ninja-tables/sitemap.xml

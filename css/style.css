@@ -1,0 +1,818 @@
+/* ============================================================
+   NINJA TABLES – estilos
+   Mobile primeiro: o CSS base é o do celular; os @media
+   no final de cada bloco "abrem" o layout para telas maiores.
+   ============================================================ */
+
+/* ---------- Variáveis (mude as cores aqui) ---------- */
+:root {
+    --bg-dark: #1a0a0a;
+    --panel: rgba(45, 16, 16, 0.88);
+    --inset: #2a0c0c;
+    --inset-hover: #3d1818;
+    --line: rgba(231, 76, 60, 0.35);
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+    --red-dark: #8b1a1a;
+    --gold: #f1c40f;
+    --green: #2ecc71;
+    --text: #f6eeec;
+    --muted: #cdbab5;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--text);
+    background: var(--red-dark);
+    min-height: 100dvh;
+    line-height: 1.4;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#view:focus { outline: none; }
+
+/* ---------- Fundo ---------- */
+.bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--red-dark) url('../assets/img/bg.webp') center / cover no-repeat;
+}
+.bg::after { /* véu escuro para o texto ficar legível */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(26, 10, 10, 0.25), rgba(26, 10, 10, 0.55));
+}
+@media (max-width: 700px) {
+    .bg { background-image: url('../assets/img/bg-mobile.webp'); }
+}
+
+/* ---------- Painéis (caixas escuras com borda vermelha) ---------- */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+@media (min-width: 1100px) {
+    .panel { backdrop-filter: blur(8px); }
+}
+.inset {
+    background: var(--inset);
+    border: 1px solid rgba(231, 76, 60, 0.18);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+}
+
+/* ============================================================
+   LAYOUT GERAL
+   Celular: uma coluna. Ordem: topo > miolo > desempenho > conquistas > anúncio
+   ============================================================ */
+.app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "main" "perf" "ach" "ad";
+    gap: 12px;
+    padding: 12px 12px calc(84px + env(safe-area-inset-bottom));
+    max-width: 900px;
+    margin-inline: auto;
+    min-height: 100dvh;
+    align-content: start;
+}
+.topbar { grid-area: top; }
+.stage { grid-area: main; }
+.panel-performance { grid-area: perf; }
+.panel-achievements { grid-area: ach; }
+.ad-slot { grid-area: ad; }
+
+/* Desempenho só aparece a partir de 700px (no celular fica minimalista) */
+.panel-performance { display: none; }
+@media (min-width: 700px) {
+    .panel-performance { display: block; }
+}
+
+/* Telas "largas" (conquistas, perfil, configurações) escondem os painéis laterais */
+.app[data-layout="wide"] .panel-performance,
+.app[data-layout="wide"] .panel-achievements { display: none; }
+
+/* Durante a partida, em telas pequenas, esconde tudo que compete com o teclado */
+@media (max-width: 1099px) {
+    .app[data-view="partida"] .panel-performance,
+    .app[data-view="partida"] .panel-achievements { display: none; }
+}
+
+/* Partida em celular/tablet: tudo gira em torno da conta e do teclado.
+   Some o menu de baixo (para sair existe o botão Desistir) e a barra do topo
+   fica só com Tempo, Pontuação e Vidas. */
+@media (max-width: 1099px) {
+    .app[data-view="partida"] .sidebar { display: none; }
+    .app[data-view="partida"] { padding-bottom: 12px; }
+}
+@media (max-width: 699px) {
+    .app[data-view="partida"] .topbar__info { display: none; }
+    .app[data-view="partida"] .question { min-height: 110px; padding: 12px; }
+}
+
+/* Computador: sidebar | miolo | coluna direita */
+@media (min-width: 1100px) {
+    .app {
+        max-width: 1500px;
+        grid-template-columns: 250px minmax(0, 1fr) 320px;
+        grid-template-rows: auto minmax(430px, 1fr) auto;
+        grid-template-areas:
+            "side top top"
+            "side main perf"
+            "side ad   ach";
+        gap: 16px;
+        padding: 16px;
+    }
+    .app[data-layout="wide"] {
+        grid-template-areas:
+            "side top top"
+            "side main main"
+            "side ad   ad";
+    }
+}
+
+/* ============================================================
+   SIDEBAR  (no celular vira a barra de menu fixa embaixo)
+   ============================================================ */
+.sidebar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: rgba(26, 10, 10, 0.96);
+}
+.brand, .sidebar__footer { display: none; }
+
+.nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 6px 2px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s;
+}
+.nav__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px; /* mesma caixa para todos os ícones, assim os textos alinham */
+    font-size: 1.35rem;
+    line-height: 1;
+}
+/* O emoji de ninja é preto: um círculo claro atrás dele garante contraste */
+.nav__item[data-nav="perfil"] .nav__icon {
+    font-size: 1.1rem;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+}
+.nav__item:hover { background: var(--inset-hover); }
+.nav__item.is-active { background: linear-gradient(135deg, var(--red), var(--red-bright)); }
+
+@media (min-width: 1100px) {
+    .sidebar {
+        grid-area: side;
+        position: sticky;
+        top: 16px;
+        align-self: start;
+        height: calc(100dvh - 32px);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 22px 16px;
+        border-radius: var(--radius);
+        background: var(--panel);
+    }
+    .brand, .sidebar__footer { display: block; }
+    .brand { text-align: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .brand__logo { width: 100%; max-width: 200px; margin: 0 auto; }
+    .badge-beta {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--gold);
+        color: #3a2a00;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    .nav { grid-template-columns: 1fr; gap: 8px; flex: 1; align-content: start; }
+    .nav__item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        min-height: 48px;
+        padding: 10px 16px;
+        font-size: 1rem;
+    }
+    .nav__item:hover { transform: translateX(4px); }
+    .nav__icon { font-size: 1.3rem; }
+    .sidebar__footer { text-align: center; padding-top: 14px; border-top: 1px solid var(--line); }
+    .sidebar__torii { font-size: 2rem; }
+    .sidebar__motto { font-size: 0.9rem; font-style: italic; color: var(--muted); }
+    .sidebar__motto em { color: var(--red-bright); font-weight: 700; }
+    .sidebar__copy { margin-top: 10px; font-size: 0.7rem; color: var(--muted); }
+}
+
+/* ============================================================
+   BARRA DO TOPO
+   ============================================================ */
+.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 14px;
+}
+.topbar__info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar__icon { font-size: 1.8rem; line-height: 1; }
+.topbar__title { font-size: 1.1rem; font-weight: 700; }
+.topbar__sub { font-size: 0.78rem; color: var(--muted); }
+
+.stats { display: flex; gap: 8px; width: 100%; }
+.stat {
+    flex: 1;
+    min-width: 0; /* deixa a caixa encolher em vez de vazar do painel */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.stat__icon { font-size: 1.3rem; }
+.stat small {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.stat strong { font-size: 1rem; }
+.stat.is-warn strong { color: #ff6b5b; }
+
+/* Celulares estreitos (360 px ou menos): caixinhas mais compactas */
+@media (max-width: 420px) {
+    .stat { gap: 6px; padding: 6px 8px; }
+    .stat__icon { font-size: 1.05rem; }
+    .stat small { font-size: 0.54rem; letter-spacing: 0.02em; }
+}
+@media (max-width: 340px) {
+    .stat__icon { display: none; }
+}
+
+@media (min-width: 700px) {
+    .topbar { padding: 14px 20px; }
+    .topbar__icon { font-size: 2.3rem; }
+    .topbar__title { font-size: 1.25rem; }
+    .stats { width: auto; margin-left: auto; gap: 12px; }
+    .stat { flex: none; min-width: 130px; padding: 8px 16px; }
+}
+
+/* ============================================================
+   MIOLO
+   ============================================================ */
+.stage { position: relative; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.stage > * { animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (min-width: 700px) { .stage { padding: 18px; gap: 16px; } }
+
+h2.section-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+.muted { color: var(--muted); }
+.empty { color: var(--muted); font-size: 0.88rem; }
+
+/* ---------- Botões ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.btn--primary {
+    background: linear-gradient(135deg, var(--red), var(--red-bright));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(192, 57, 43, 0.45);
+}
+.btn--primary:hover { transform: translateY(-2px); }
+.btn--ghost { background: var(--inset); border-color: var(--line); }
+.btn--ghost:hover { background: var(--inset-hover); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn--block { width: 100%; }
+
+.pill {
+    display: block;
+    padding: 10px 16px;
+    background: var(--inset);
+    border: 1px solid rgba(231, 76, 60, 0.18);
+    border-radius: 999px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* ---------- Faixa ninja (feita em CSS, sem imagem) ---------- */
+.belt { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.belt__bar {
+    width: 34px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--belt, #fff);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* ============================================================
+   TELA: LISTA DE JOGOS
+   ============================================================ */
+.game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.game-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    aspect-ratio: 1 / 1.1;
+    padding: 8px 4px;
+    background: var(--inset-hover);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    text-align: center;
+    transition: transform 0.15s, border-color 0.15s;
+}
+button.game-card:hover { transform: translateY(-3px); border-color: var(--red-bright); }
+.game-card__cover { font-size: 2.2rem; line-height: 1; }
+.game-card__cover img { width: 48px; height: 48px; }
+.game-card__name { font-size: 0.78rem; font-weight: 700; line-height: 1.15; }
+.game-card__tag { font-size: 0.65rem; color: var(--muted); }
+.game-card.is-locked { opacity: 0.5; border-style: dashed; cursor: default; }
+
+@media (min-width: 1100px) {
+    .game-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(2, 160px);
+        grid-auto-columns: 150px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        gap: 14px;
+    }
+    .game-card { aspect-ratio: auto; gap: 8px; }
+    .game-card__cover { font-size: 2.8rem; }
+    .game-card__cover img { width: 64px; height: 64px; }
+    .game-card__name { font-size: 0.95rem; }
+    .game-card__tag { font-size: 0.75rem; }
+}
+
+/* ============================================================
+   TELA: CONFIGURAR PARTIDA
+   ============================================================ */
+.setup { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.setup__cover { display: flex; align-items: center; gap: 14px; }
+.setup__cover .game-card__cover img { width: 56px; height: 56px; }
+.setup__cover strong { font-size: 1.1rem; }
+.setup label.field-label, .setup legend {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+.setup fieldset { border: 0; }
+.setup h3 { font-size: 0.95rem; margin-bottom: 4px; }
+.setup p { font-size: 0.9rem; color: var(--muted); }
+.setup__desc p + h3 { margin-top: 14px; }
+.setup__mult { margin-top: 12px; }
+.setup__mult strong { color: var(--gold); font-size: 1.05rem; }
+
+select.select {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    background: var(--bg-dark);
+    border: 2px solid var(--red-dark);
+    border-radius: 12px;
+    color: var(--text);
+}
+select.select:focus { border-color: var(--red-bright); }
+
+/* Interruptor (toggle) dos Plus */
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    cursor: pointer;
+    min-height: 48px;
+}
+.toggle + .toggle { border-top: 1px solid rgba(231, 76, 60, 0.15); }
+.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.toggle__track {
+    flex: none;
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    background: #4a2020;
+    transition: background 0.2s;
+}
+.toggle__track::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #ff7a6b;
+    transition: transform 0.2s, background 0.2s;
+}
+.toggle input:checked + .toggle__track { background: var(--red); }
+.toggle input:checked + .toggle__track::after { transform: translateX(20px); background: #fff; }
+.toggle input:focus-visible + .toggle__track { outline: 3px solid var(--gold); outline-offset: 2px; }
+.toggle__text { display: grid; gap: 1px; font-size: 0.9rem; }
+.toggle__text small { color: var(--muted); font-size: 0.75rem; }
+.toggle__bonus { margin-left: auto; color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+
+@media (min-width: 900px) {
+    .setup {
+        grid-template-columns: 1.1fr 1.2fr 170px;
+        grid-template-areas:
+            "pluses level cover"
+            "pluses desc  desc"
+            "play   desc  desc";
+        align-items: start;
+    }
+    .setup__pluses { grid-area: pluses; }
+    .setup__level { grid-area: level; }
+    .setup__cover { grid-area: cover; flex-direction: column; text-align: center; }
+    .setup__desc { grid-area: desc; align-self: stretch; }
+    .setup__play { grid-area: play; }
+}
+
+/* ============================================================
+   TELA: PARTIDA
+   ============================================================ */
+.match { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; }
+.match__counter {
+    padding: 4px 18px;
+    border-radius: 999px;
+    background: var(--red);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.question {
+    width: 100%;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    padding: 20px 12px;
+}
+.question__text {
+    font-size: clamp(2.4rem, 10vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+.answer { width: 100%; display: grid; gap: 12px; }
+.answer__input {
+    width: 100%;
+    min-height: 58px;
+    padding: 12px 22px;
+    background: var(--bg-dark);
+    border: 2px solid var(--red-dark);
+    border-radius: 999px;
+    font-size: 1.2rem;
+    text-align: center;
+    color: var(--text);
+}
+.answer__input:focus { border-color: var(--red-bright); outline: none; }
+.answer__input::placeholder { color: var(--muted); }
+.answer__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.answer__actions .btn { min-height: 56px; font-size: 1.05rem; }
+/* Barrinha do "Tempo curto" */
+.timebar {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.timebar > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red-bright));
+    transform-origin: left center;
+}
+.timebar.is-low > span { background: var(--red-bright); }
+
+/* Brilho verde/vermelho na caixa da conta ao responder */
+.question.is-right { animation: flashRight 0.6s ease-out; }
+.question.is-wrong { animation: flashWrong 0.6s ease-out; }
+@keyframes flashRight { from { box-shadow: 0 0 0 4px var(--green); } to { box-shadow: 0 0 0 0 transparent; } }
+@keyframes flashWrong { from { box-shadow: 0 0 0 4px #ff6b5b; } to { box-shadow: 0 0 0 0 transparent; } }
+
+.match__feedback {
+    min-height: 3em; /* reserva o espaço para a tela não "pular" */
+    font-size: 0.98rem;
+    font-weight: 700;
+    text-align: center;
+}
+.match__feedback.is-right { color: var(--green); }
+.match__feedback.is-wrong { color: #ff8a7a; }
+
+/* Pergunta "Sair da partida?" (cobre o miolo) */
+.confirm {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    place-items: center;
+    padding: 16px;
+    background: rgba(26, 10, 10, 0.82);
+    border-radius: var(--radius);
+}
+.confirm.is-open { display: grid; }
+.confirm__box { width: min(100%, 360px); text-align: center; display: grid; gap: 10px; }
+.confirm__box h3 { font-size: 1.15rem; }
+.confirm__box p { color: var(--muted); font-size: 0.9rem; }
+.confirm__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+
+/* ============================================================
+   TELA: RESULTADO
+   ============================================================ */
+.result { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; width: 100%; }
+.result__title {
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    font-weight: 900;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+.result__sub { text-align: center; color: var(--muted); margin-top: -6px; }
+.result__body { display: grid; gap: 12px; }
+.result__actions { display: grid; gap: 10px; align-content: start; }
+.result__list { display: grid; gap: 0; }
+.result__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(231, 76, 60, 0.15);
+    font-size: 0.95rem;
+}
+.result__row:last-child { border-bottom: 0; }
+.result__row dt { color: var(--muted); }
+.result__row dd { font-weight: 700; }
+.result__row--total dd { color: var(--gold); font-size: 1.15rem; }
+@media (min-width: 700px) {
+    .result__body { grid-template-columns: 220px 1fr; }
+}
+
+/* ============================================================
+   TELA: CONQUISTAS
+   ============================================================ */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab {
+    padding: 8px 20px;
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.tab.is-active { background: linear-gradient(135deg, var(--red), var(--red-bright)); border-color: transparent; }
+
+.achv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+    max-height: min(62vh, 560px);
+    overflow-y: auto;
+    padding: 2px;
+}
+.achv {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 128px;
+    padding: 10px 8px;
+    background: var(--inset-hover);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    text-align: center;
+    overflow: hidden;
+}
+.achv.is-locked .achv__icon,
+.achv.is-locked .achv__name,
+.achv.is-locked .achv__desc { opacity: 0.45; filter: grayscale(1); }
+.achv__icon { font-size: 1.9rem; line-height: 1; }
+.achv__name { font-size: 0.78rem; font-weight: 700; line-height: 1.15; }
+.achv__desc { font-size: 0.66rem; color: var(--muted); line-height: 1.25; }
+/* Dica das conquistas secretas: aparece ao passar o mouse ou tocar */
+.achv__tip {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: rgba(26, 10, 10, 0.96);
+    font-size: 0.72rem;
+    font-style: italic;
+}
+.achv--secret:hover .achv__tip,
+.achv--secret:focus .achv__tip { display: flex; }
+
+/* ============================================================
+   TELA: PERFIL
+   ============================================================ */
+.profile { display: grid; gap: 12px; }
+.profile__side { display: grid; gap: 10px; align-content: start; justify-items: center; }
+.avatar {
+    width: 120px; height: 120px;
+    display: grid; place-items: center;
+    font-size: 4rem;
+    background: var(--bg-dark);
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+}
+.profile__side .pill { width: 100%; }
+.profile__main { display: grid; gap: 12px; align-content: start; }
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.kpi { padding: 10px 12px; background: var(--inset-hover); border-radius: 12px; }
+.kpi dt { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.kpi dd { font-size: 1.3rem; font-weight: 700; }
+@media (min-width: 900px) {
+    .profile { grid-template-columns: 240px 1fr; }
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ============================================================
+   TELA: CONFIGURAÇÕES
+   ============================================================ */
+.settings { display: grid; gap: 12px; }
+.settings__menu { display: grid; gap: 8px; align-content: start; }
+.settings__option {
+    min-height: 48px;
+    padding: 10px 18px;
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    text-align: left;
+    font-weight: 600;
+}
+.settings__option:hover { background: var(--inset-hover); }
+.settings__option.is-active { background: linear-gradient(135deg, var(--red), var(--red-bright)); border-color: transparent; }
+.settings__detail h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.settings__detail p { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+.settings__detail .text-input {
+    width: 100%;
+    max-width: 340px;
+    min-height: 48px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    background: var(--bg-dark);
+    border: 2px solid var(--red-dark);
+    border-radius: 12px;
+}
+@media (min-width: 900px) {
+    .settings { grid-template-columns: 260px 1fr; }
+}
+
+/* ============================================================
+   COLUNA DIREITA: desempenho e conquistas (resumo)
+   ============================================================ */
+.panel-performance, .panel-achievements { padding: 16px 18px; }
+.panel__title { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin-bottom: 10px; }
+.panel__subtitle { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+
+.history { list-style: none; display: grid; gap: 6px; }
+.history__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--inset);
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+.history__item .eq { flex: 1; }
+.history__item .pts { font-weight: 700; font-size: 0.8rem; }
+.pts--up { color: var(--green); }
+.pts--down { color: var(--red-bright); }
+
+.achv-mini-row { display: flex; gap: 12px; justify-content: space-around; }
+.achv-mini { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 0.65rem; width: 76px; }
+.achv-mini__icon {
+    display: grid; place-items: center;
+    width: 44px; height: 44px;
+    font-size: 1.4rem;
+    background: var(--bg-dark);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+}
+.achv-mini.is-locked { opacity: 0.45; filter: grayscale(1); }
+.panel-achievements .count { margin-top: 10px; font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+/* ============================================================
+   ANÚNCIO
+   ============================================================ */
+.ad-slot {
+    min-height: 90px;
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ============================================================
+   ETAPA 3: novidades no resultado, perfil e configurações
+   ============================================================ */
+.result__news { display: grid; gap: 10px; margin-top: 12px; }
+.result__news .section-title { margin: 0; }
+
+.belt-progress { margin-top: 10px; display: grid; gap: 6px; }
+.belt-progress__bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.belt-progress__bar span { display: block; height: 100%; background: linear-gradient(90deg, #f1c40f, var(--red-bright)); border-radius: inherit; }
+.belt-progress small { color: var(--muted); }
+
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.avatar-option {
+    font-size: 1.7rem; line-height: 1; padding: 10px 0; min-height: 48px; border-radius: 12px;
+    background: var(--inset-hover); border: 2px solid transparent; cursor: pointer; color: inherit;
+}
+.avatar-option:hover { border-color: rgba(231, 76, 60, 0.5); }
+.avatar-option.is-selected { border-color: var(--red-bright); background: rgba(231, 76, 60, 0.25); }
+.settings__detail .form-msg { min-height: 1.3em; margin: 10px 0 0; font-weight: 600; }
+.settings__detail .form-msg.is-ok { color: #2ecc71; }
+.settings__detail .form-msg.is-error { color: #ff8a80; }
+.settings__detail .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.achv-grid--compact { margin-top: 4px; }
+
+/* ============================================================
+   ETAPA 4: polimento
+   ============================================================ */
+/* Toque: sem o "flash" azul do Android e sem zoom por toque duplo nos botões */
+button, select, label.toggle, .answer__input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.btn:active:not(:disabled), .game-card:active, .nav__item:active, .settings__option:active { transform: scale(0.97); }
+
+/* Conquista nova no resultado: aparece uma de cada vez, com um "pulinho" */
+.result__news .achv { animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.result__news .achv:nth-child(2) { animation-delay: 0.12s; }
+.result__news .achv:nth-child(3) { animation-delay: 0.24s; }
+.result__news .achv:nth-child(n+4) { animation-delay: 0.36s; }
+.result__news .belt { animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* Barra de progresso da faixa enche suavemente */
+.belt-progress__bar span { transition: width 0.6s ease-out; }
+
+/* Mensagem de "carregando" caso o JavaScript esteja desligado */
+.noscript { padding: 24px; text-align: center; font-weight: 600; }
+
+/* Links (política de privacidade) */
+.link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: #fff; }
+.sidebar__legal { margin-top: 4px; font-size: 0.7rem; }
+.sidebar__legal a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.sidebar__legal a:hover { color: var(--text); }
